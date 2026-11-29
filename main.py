@@ -8,7 +8,7 @@ x = sp.Symbol('x')
 # ================= FUNGSI PENERJEMAH & FORMATTING =================
 
 def terjemahkan_ke_sympy(teks):
-    """Menerjemahkan teks input pengguna agar bisa dipahami oleh SymPy"""
+    # Menerjemahkan teks input pengguna agar bisa dipahami oleh SymPy
     teks = teks.replace("^", "**")
     teks = teks.replace("√(", "sqrt(")
     teks = re.sub(r'(\d)([a-zA-Z(])', r'\1*\2', teks)
@@ -16,7 +16,7 @@ def terjemahkan_ke_sympy(teks):
     return teks
 
 def format_math(ekspresi):
-    """Mengubah format SymPy kembali ke format teks yang ramah dibaca manusia"""
+    # Mengubah format SymPy kembali ke format teks yang ramah dibaca manusia
     hasil = str(ekspresi)
     hasil = hasil.replace("**", "^")
     hasil = hasil.replace("sqrt", "√")
@@ -26,21 +26,21 @@ def format_math(ekspresi):
 # ================= DETEKSI ATURAN & LANGKAH PENYELESAIAN =================
 
 def deteksi_rumus_trigonometri(suku):
-    """Mendeteksi fungsi trigonometri spesifik dan menyertakan rumus dasar + aturan rantai"""
+    # Mendeteksi fungsi trigonometri spesifik dan menyertakan rumus dasar + aturan rantai
     penjelasan = []
     
-    # Kamus rumus dasar trigonometri
+    # rumus rumus dasar trigonometri
     kamus_trig = [
-        (sp.sin, "sin(u)", "d/dx [sin(u)] = cos(u) · u'"),
-        (sp.cos, "cos(u)", "d/dx [cos(u)] = -sin(u) · u'"),
-        (sp.tan, "tan(u)", "d/dx [tan(u)] = sec^2(u) · u'"),
-        (sp.cot, "cot(u)", "d/dx [cot(u)] = -csc^2(u) · u'"),
-        (sp.sec, "sec(u)", "d/dx [sec(u)] = sec(u)·tan(u) · u'"),
-        (sp.csc, "csc(u)", "d/dx [csc(u)] = -csc(u)·cot(u) · u'")
+        (sp.sin, "sin(x)", "d/dx [sin(x)] = cos(x)"),
+        (sp.cos, "cos(x)", "d/dx [cos(x)] = -sin(x)"),
+        (sp.tan, "tan(x)", "d/dx [tan(x)] = sec^2(x)"),
+        (sp.cot, "cot(x)", "d/dx [cot(x)] = -csc^2(x)"),
+        (sp.sec, "sec(x)", "d/dx [sec(x)] = sec(x)·tan(x)"),
+        (sp.csc, "csc(x)", "d/dx [csc(x)] = -csc(x)·cot(x)")
     ]
 
-    for fungsi_cls, nama, rumus in kamus_trig:
-        daftar_atom = list(suku.atoms(fungsi_cls))
+    for jenis_sp, nama, rumus in kamus_trig:
+        daftar_atom = list(suku.atoms(jenis_sp))
         for item in daftar_atom:
             u = item.args[0]  # Sudut di dalam fungsi trigonometri (misal: 3x^2)
             u_aksen = sp.diff(u, x)
@@ -55,13 +55,16 @@ def deteksi_rumus_trigonometri(suku):
 
     return penjelasan
 
-def buat_penjelasan_langkah(ekspresi):
+def penjelasan_langkah(ekspresi):
     """Membuat rincian langkah penyelesaian berdasarkan bentuk fungsi matematika"""
     langkah = []
     langkah.append(f"Soal:\n  f(x) = {format_math(ekspresi)}\n")
 
-    suku_suku = sp.Add.make_args(ekspresi)
-
+    # Agar suku sukunya terurut berdasarkan pangkat tertinggi dahulu
+    suku_suku = sorted(sp.Add.make_args(ekspresi),
+                       key=lambda s: s.as_coeff_exponent(x)[1],
+                       reverse=True)
+    
     if len(suku_suku) > 1:
         langkah.append("1. Gunakan Aturan Penjumlahan/Pengurangan:")
         langkah.append("   Turunkan setiap suku secara terpisah.\n")
@@ -125,7 +128,7 @@ def proses_hitung(ekspresi_str):
         hasil_turunan = sp.simplify(sp.diff(ekspresi, x))
 
         teks_akhir = format_math(hasil_turunan)
-        teks_langkah = buat_penjelasan_langkah(ekspresi)
+        teks_langkah = penjelasan_langkah(ekspresi)
 
         return True, f"f'(x) = {teks_akhir}", teks_langkah
     except Exception:

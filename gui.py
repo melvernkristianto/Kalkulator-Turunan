@@ -85,9 +85,9 @@ class KalkulatorTurunanUI(ctk.CTk):
         for col in range(5):
             frame_tombol.grid_columnconfigure(col, weight=1)
 
-        for x, baris in enumerate(tata_letak_tombol):
-            frame_tombol.grid_rowconfigure(x, weight=1)
-            for y, teks in enumerate(baris):
+        for i, baris in enumerate(tata_letak_tombol):
+            frame_tombol.grid_rowconfigure(i, weight=1)
+            for j, teks in enumerate(baris):
                 if teks in ["C", "DEL"]:
                     warna = WARNA_TOMBOL_AKSI
                 elif teks in ["sin(", "cos(", "tan(", "√(", "^", "(", ")", "/", "*", "+", "-"]:
@@ -105,7 +105,7 @@ class KalkulatorTurunanUI(ctk.CTk):
                     height=46,
                     command=lambda t=teks: self.klik_tombol(t)
                 )
-                btn.grid(row=x, column=y, padx=3, pady=3, sticky="nsew")
+                btn.grid(row=i, column=j, padx=3, pady=3, sticky="nsew")
 
         # Tombol Eksekusi Utama
         btn_hitung = ctk.CTkButton(
