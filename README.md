@@ -6,6 +6,18 @@
 | `sympy` | Melakukan komputasi matematika simbolik, seperti memproses ekspresi aljabar, menghitung turunan (*differentiation*), dan menyederhanakan hasil rumus. |
 | `customtkinter` | Membangun antarmuka pengguna grafis (GUI) aplikasi desktop yang lebih modern dan responsif dibandingkan `tkinter` standar. |
 
+### Arti Simbol Regex yang Digunakan
+
+| Simbol / Kode | Arti |
+| :--- | :--- |
+| `re.sub(pola, ganti, teks)` | Mencari semua teks yang cocok dengan `pola`, lalu menggantinya dengan `ganti`. |
+| `r'...'` | *Raw string*, agar tanda `\` tidak dianggap karakter *escape* biasa oleh Python. |
+| `(...)` | Membuat **grup tangkapan** agar karakter yang cocok bisa dipanggil ulang. |
+| `\d` | Mencocokkan satu digit angka (`0` sampai `9`). |
+| `[a-zA-Z(]` | Mencocokkan salah satu karakter: huruf kecil, huruf besar, atau `(`. |
+| `\)` | Mencocokkan tanda kurung tutup `)` secara literal. |
+| `[a-zA-Z0-9(]` | Mencocokkan salah satu karakter: huruf kecil, huruf besar, angka, atau `(`. |
+| `\1` dan `\2` | Mengambil ulang isi **Grup 1** dan **Grup 2** yang tertangkap untuk digabungkan dengan `*`. |
 
 ### Fungsi-Fungsi sp
 
