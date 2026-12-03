@@ -23,22 +23,22 @@ class KalkulatorTurunanUI(ctk.CTk):
         # Pengaturan Jendela Utama
         self.title("Kalkulator Turunan + Rumus Trigonometri")
         self.geometry("880x580")
+        self.minsize(500, 380)
         self.configure(fg_color=WARNA_BG)
         self.resizable(True, True)
 
-        self.ekspresi_layar = ""
+        self.soal_layar = ""
         self.buat_ui()
 
     def buat_ui(self):
-        # Kolom kiri (0) tetap, Kolom kanan (1) melebar mengikuti ukuran jendela
-        self.grid_columnconfigure(0, weight=0)
-        self.grid_columnconfigure(1, weight=1)
+        # Kedua kolom menyesuaikan lebar jendela secara proporsional (kiri ~40%, kanan ~60%)
+        self.grid_columnconfigure(0, weight=2)
+        self.grid_columnconfigure(1, weight=3)
         self.grid_rowconfigure(0, weight=1)
 
         # ================= PANEL KIRI (KALKULATOR) =================
-        frame_kiri = ctk.CTkFrame(self, fg_color="transparent", width=310)
-        frame_kiri.grid(row=0, column=0, padx=(20, 10), pady=20, sticky="nsew")
-        frame_kiri.pack_propagate(False)
+        frame_kiri = ctk.CTkFrame(self, fg_color="transparent")
+        frame_kiri.grid(row=0, column=0, padx=(15, 8), pady=15, sticky="nsew")
 
         # Area Layar Input & Output
         frame_layar = ctk.CTkFrame(
@@ -76,6 +76,12 @@ class KalkulatorTurunanUI(ctk.CTk):
         )
         self.lbl_hasil.pack(padx=15, pady=(5, 15), fill="x")
 
+        # Sesuaikan wraplength teks hasil secara otomatis saat lebar panel berubah
+        frame_layar.bind(
+            "<Configure>",
+            lambda e: self.lbl_hasil.configure(wraplength=max(100, e.width - 30))
+        )
+
         # Area Tombol
         frame_tombol = ctk.CTkFrame(frame_kiri, fg_color="transparent")
         frame_tombol.pack(pady=5, fill="both", expand=True)
@@ -89,10 +95,10 @@ class KalkulatorTurunanUI(ctk.CTk):
         ]
 
         for col in range(5):
-            frame_tombol.grid_columnconfigure(col, weight=1)
+            frame_tombol.grid_columnconfigure(col, weight=1, uniform="kolom")
 
         for i, baris in enumerate(tata_letak_tombol):
-            frame_tombol.grid_rowconfigure(i, weight=1)
+            frame_tombol.grid_rowconfigure(i, weight=1, uniform="baris")
             for j, teks in enumerate(baris):
                 if teks in ["C", "DEL"]:
                     warna = WARNA_TOMBOL_AKSI
@@ -117,7 +123,8 @@ class KalkulatorTurunanUI(ctk.CTk):
                     border_width=1,
                     border_color=WARNA_BORDER,
                     corner_radius=10,
-                    height=46,
+                    width=0,
+                    height=0,
                     command=lambda t=teks: self.klik_tombol(t)
                 )
                 btn.grid(row=i, column=j, padx=3, pady=3, sticky="nsew")
@@ -133,7 +140,8 @@ class KalkulatorTurunanUI(ctk.CTk):
             border_width=1,
             border_color="#9A3412",
             corner_radius=12,
-            height=46,
+            width=0,
+            height=40,
             command=self.proses_turunan
         )
         btn_hitung.pack(pady=(10, 0), fill="x")
@@ -143,7 +151,7 @@ class KalkulatorTurunanUI(ctk.CTk):
             self, fg_color=WARNA_LAYAR, corner_radius=15,
             border_width=1, border_color=WARNA_BORDER
         )
-        frame_kanan.grid(row=0, column=1, padx=(10, 20), pady=20, sticky="nsew")
+        frame_kanan.grid(row=0, column=1, padx=(8, 15), pady=15, sticky="nsew")
 
         lbl_judul_langkah = ctk.CTkLabel(
             frame_kanan,
@@ -175,28 +183,28 @@ class KalkulatorTurunanUI(ctk.CTk):
 
     def klik_tombol(self, nilai):
         if nilai == "C":
-            self.ekspresi_layar = ""
+            self.soal_layar = ""
             self.perbarui_layar("0")
             self.lbl_hasil.configure(text="f'(x) = ", text_color=WARNA_TEKS_HASIL)
             self.tulis_langkah("Layar dibersihkan. Silakan masukkan fungsi baru.")
         elif nilai == "DEL":
-            self.ekspresi_layar = self.ekspresi_layar[:-1]
-            self.perbarui_layar(self.ekspresi_layar if self.ekspresi_layar else "0")
+            self.soal_layar = self.soal_layar[:-1]
+            self.perbarui_layar(self.soal_layar if self.soal_layar else "0")
         else:
-            self.ekspresi_layar += nilai
-            self.perbarui_layar(self.ekspresi_layar)
+            self.soal_layar += nilai
+            self.perbarui_layar(self.soal_layar)
 
     def perbarui_layar(self, teks):
         self.entry_input.delete(0, "end")
         self.entry_input.insert(0, teks)
 
     def proses_turunan(self):
-        if not self.ekspresi_layar:
+        if not self.soal_layar:
             return
 
         # Panggil fungsi logika yang dihubungkan dari luar
         if self.fungsi_hitung:
-            sukses, hasil, langkah = self.fungsi_hitung(self.ekspresi_layar)
+            sukses, hasil, langkah = self.fungsi_hitung(self.soal_layar)
             if sukses:
                 self.lbl_hasil.configure(text=hasil, text_color=WARNA_TEKS_HASIL)
                 self.tulis_langkah(langkah)
