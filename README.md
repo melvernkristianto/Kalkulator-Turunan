@@ -50,12 +50,11 @@ flowchart TD
     J --> K["10. Format hasil dengan format_math() dan tampilkan di GUI"]
 ```
 
-1. **Inisialisasi (`main.py` → `gui.py`):** Saat `main.py` dijalankan, program membuat jendela `KalkulatorTurunanUI` dari `gui.py` dan menghubungkan fungsi `proses_hitung` sebagai pemroses logikanya.
-2. **Input Soal (`gui.py`):** Setiap tombol keypad yang ditekan dikumpulkan oleh `klik_tombol()` ke dalam variabel `self.soal_layar` dan ditampilkan di layar input (`entry_input`).
-3. **Pemicu Perhitungan (`gui.py`):** Saat tombol **HITUNG & TAMPILKAN LANGKAH** ditekan, `proses_turunan()` mengirimkan teks `self.soal_layar` ke fungsi `proses_hitung(soal_str)` di `main.py`.
-4. **Penerjemahan & Validasi (`main.py`):**
-   * `terjemahkan_ke_sympy()` mengubah simbol `^` menjadi `**`, `√(` menjadi `sqrt(`, serta menyisipkan tanda kali `*` otomatis menggunakan `re.sub()`.
-   * `sp.sympify()` mengubah teks menjadi objek matematika SymPy.
-   * `validasi_soal()` memastikan input hanya memakai variabel `x` dan fungsi matematika yang valid (jika tidak, aplikasi langsung menampilkan pesan error).
-5. **Perhitungan & Penyusunan Langkah (`main.py`):** Turunan dihitung dengan `sp.diff()` dan disederhanakan dengan `sp.simplify()`, lalu `penjelasan_langkah()` memecah soal per suku untuk menampilkan aturan yang dipakai (konstanta, pangkat, perkalian, trigonometri, dan aturan rantai).
-6. **Menampilkan Hasil (`gui.py`):** Hasil akhir diformat ulang oleh `format_math()` agar ramah dibaca manusia, lalu ditampilkan pada label hasil `f'(x) =` dan panel **Langkah-Langkah**.
+| No | Tahap | File | Penjelasan |
+| :---: | :--- | :--- | :--- |
+| **1** | **Inisialisasi** | `main.py` → `gui.py` | Saat `main.py` dijalankan, program membuka jendela `KalkulatorTurunanUI` dan menghubungkan fungsi `proses_hitung` sebagai pemroses logika. |
+| **2** | **Input Soal** | `gui.py` | Setiap tombol keypad yang ditekan dikumpulkan oleh `klik_tombol()` ke variabel `self.soal_layar` dan ditampilkan di `entry_input`. |
+| **3** | **Pemicu Hitung** | `gui.py` | Saat tombol **HITUNG & TAMPILKAN LANGKAH** ditekan, `proses_turunan()` mengirim teks `self.soal_layar` ke `proses_hitung(soal_str)`. |
+| **4** | **Penerjemahan & Validasi** | `main.py` | `terjemahkan_ke_sympy()` mengubah `^`, `√(`, dan menyisipkan `*` via `re.sub()`. Lalu `sp.sympify()` mengonversi ke objek SymPy dan `validasi_soal()` memastikan hanya memakai variabel `x` dan fungsi yang valid. |
+| **5** | **Perhitungan & Langkah** | `main.py` | Turunan dihitung dengan `sp.diff()` dan disederhanakan dengan `sp.simplify()`, lalu `penjelasan_langkah()` menyusun rincian aturan tiap suku (konstanta, pangkat, perkalian, trigonometri, dan aturan rantai). |
+| **6** | **Menampilkan Hasil** | `gui.py` | Hasil akhir diformat oleh `format_math()` agar ramah dibaca, lalu ditampilkan pada label hasil `f'(x) =` dan panel **Langkah-Langkah**. |
