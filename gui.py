@@ -1,14 +1,17 @@
 import customtkinter as ctk
 
-# --- KONFIGURASI TEMA & WARNA UI/UX ---
-WARNA_BG = "#121212"
-WARNA_LAYAR = "#1E1E2E"
-WARNA_TOMBOL_ANGKA = "#2A2A3C"
-WARNA_TOMBOL_FUNGSI = "#3B3B54"
-WARNA_TOMBOL_AKSI = "#EF4444"
-WARNA_TOMBOL_HITUNG = "#10B981"
+# --- KONFIGURASI TEMA & WARNA UI/UX (OREN & KREM SOFT) ---
+WARNA_BG = "#F97316"             # Latar belakang utama oren cerah
+WARNA_LAYAR = "#FFF7ED"          # Krem lembut (soft off-white) untuk kartu layar & panel langkah
+WARNA_BORDER = "#EA580C"         # Garis tepi oren tua agar tegas di atas latar oren
+WARNA_TOMBOL_ANGKA = "#FFF7ED"   # Krem lembut untuk tombol angka
+WARNA_TOMBOL_FUNGSI = "#FED7AA"  # Peach lembut untuk tombol fungsi & operator
+WARNA_TOMBOL_AKSI = "#9A3412"    # Oren gelap tegas untuk tombol C dan DEL
+WARNA_TOMBOL_HITUNG = "#C2410C"  # Oren tua hangat untuk tombol Hitung
+WARNA_TEKS_UTAMA = "#431407"     # Coklat-oren gelap agar kontras & jelas
+WARNA_TEKS_HASIL = "#EA580C"     # Oren tegas untuk hasil turunan & judul
 
-ctk.set_appearance_mode("dark")
+ctk.set_appearance_mode("light")
 
 class KalkulatorTurunanUI(ctk.CTk):
     def __init__(self, fungsi_hitung=None):
@@ -38,11 +41,14 @@ class KalkulatorTurunanUI(ctk.CTk):
         frame_kiri.pack_propagate(False)
 
         # Area Layar Input & Output
-        frame_layar = ctk.CTkFrame(frame_kiri, fg_color=WARNA_LAYAR, corner_radius=15)
+        frame_layar = ctk.CTkFrame(
+            frame_kiri, fg_color=WARNA_LAYAR, corner_radius=15,
+            border_width=1, border_color=WARNA_BORDER
+        )
         frame_layar.pack(pady=(0, 15), fill="x")
 
         lbl_info = ctk.CTkLabel(
-            frame_layar, text="f(x) =", font=("Roboto", 13), text_color="#9CA3AF", anchor="w"
+            frame_layar, text="f(x) =", font=("Roboto", 13), text_color="#9A3412", anchor="w"
         )
         lbl_info.pack(padx=15, pady=(10, 0), fill="x")
 
@@ -51,20 +57,20 @@ class KalkulatorTurunanUI(ctk.CTk):
             font=("Consolas", 19, "bold"),
             fg_color="transparent",
             border_width=0,
-            text_color="#FFFFFF",
+            text_color=WARNA_TEKS_UTAMA,
             justify="right"
         )
         self.entry_input.pack(padx=15, pady=(0, 5), fill="x")
         self.entry_input.insert(0, "0")
 
-        garis = ctk.CTkFrame(frame_layar, height=1, fg_color="#374151")
+        garis = ctk.CTkFrame(frame_layar, height=1, fg_color="#FED7AA")
         garis.pack(padx=15, pady=5, fill="x")
 
         self.lbl_hasil = ctk.CTkLabel(
             frame_layar,
             text="f'(x) = ",
             font=("Consolas", 16, "bold"),
-            text_color="#34D399",
+            text_color=WARNA_TEKS_HASIL,
             anchor="e",
             wraplength=280
         )
@@ -90,17 +96,26 @@ class KalkulatorTurunanUI(ctk.CTk):
             for j, teks in enumerate(baris):
                 if teks in ["C", "DEL"]:
                     warna = WARNA_TOMBOL_AKSI
+                    warna_teks = "#FFF7ED"
+                    warna_hover = "#7C2D12"
                 elif teks in ["sin(", "cos(", "tan(", "√(", "^", "(", ")", "/", "*", "+", "-"]:
                     warna = WARNA_TOMBOL_FUNGSI
+                    warna_teks = "#7C2D12"
+                    warna_hover = "#FDBA74"
                 else:
                     warna = WARNA_TOMBOL_ANGKA
+                    warna_teks = WARNA_TEKS_UTAMA
+                    warna_hover = "#FED7AA"
 
                 btn = ctk.CTkButton(
                     frame_tombol,
                     text=teks,
                     font=("Roboto", 13, "bold"),
                     fg_color=warna,
-                    hover_color="#4B5563",
+                    hover_color=warna_hover,
+                    text_color=warna_teks,
+                    border_width=1,
+                    border_color=WARNA_BORDER,
                     corner_radius=10,
                     height=46,
                     command=lambda t=teks: self.klik_tombol(t)
@@ -113,8 +128,10 @@ class KalkulatorTurunanUI(ctk.CTk):
             text="HITUNG & TAMPILKAN LANGKAH",
             font=("Roboto", 13, "bold"),
             fg_color=WARNA_TOMBOL_HITUNG,
-            hover_color="#059669",
-            text_color="#FFFFFF",
+            hover_color="#9A3412",
+            text_color="#FFF7ED",
+            border_width=1,
+            border_color="#9A3412",
             corner_radius=12,
             height=46,
             command=self.proses_turunan
@@ -122,14 +139,17 @@ class KalkulatorTurunanUI(ctk.CTk):
         btn_hitung.pack(pady=(10, 0), fill="x")
 
         # ================= PANEL KANAN (LANGKAH PENYELESAIAN) =================
-        frame_kanan = ctk.CTkFrame(self, fg_color=WARNA_LAYAR, corner_radius=15)
+        frame_kanan = ctk.CTkFrame(
+            self, fg_color=WARNA_LAYAR, corner_radius=15,
+            border_width=1, border_color=WARNA_BORDER
+        )
         frame_kanan.grid(row=0, column=1, padx=(10, 20), pady=20, sticky="nsew")
 
         lbl_judul_langkah = ctk.CTkLabel(
             frame_kanan,
             text="Langkah-Langkah",
             font=("Roboto", 16, "bold"),
-            text_color="#60A5FA",
+            text_color=WARNA_TEKS_HASIL,
             anchor="center"
         )
         lbl_judul_langkah.pack(padx=15, pady=(15, 10), fill="x")
@@ -137,8 +157,10 @@ class KalkulatorTurunanUI(ctk.CTk):
         self.box_langkah = ctk.CTkTextbox(
             frame_kanan,
             font=("Consolas", 13),
-            fg_color="#161622",
-            text_color="#E5E7EB",
+            fg_color="#FFEDD5",
+            text_color="#292524",
+            border_width=1,
+            border_color="#FDBA74",
             corner_radius=10,
             wrap="word"
         )
@@ -155,7 +177,7 @@ class KalkulatorTurunanUI(ctk.CTk):
         if nilai == "C":
             self.ekspresi_layar = ""
             self.perbarui_layar("0")
-            self.lbl_hasil.configure(text="f'(x) = ", text_color="#34D399")
+            self.lbl_hasil.configure(text="f'(x) = ", text_color=WARNA_TEKS_HASIL)
             self.tulis_langkah("Layar dibersihkan. Silakan masukkan fungsi baru.")
         elif nilai == "DEL":
             self.ekspresi_layar = self.ekspresi_layar[:-1]
@@ -176,8 +198,8 @@ class KalkulatorTurunanUI(ctk.CTk):
         if self.fungsi_hitung:
             sukses, hasil, langkah = self.fungsi_hitung(self.ekspresi_layar)
             if sukses:
-                self.lbl_hasil.configure(text=hasil, text_color="#34D399")
+                self.lbl_hasil.configure(text=hasil, text_color=WARNA_TEKS_HASIL)
                 self.tulis_langkah(langkah)
             else:
-                self.lbl_hasil.configure(text="Error: Periksa penulisan!", text_color="#F87171")
+                self.lbl_hasil.configure(text="Error: Periksa penulisan!", text_color="#DC2626")
                 self.tulis_langkah(langkah)
