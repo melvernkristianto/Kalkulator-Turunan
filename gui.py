@@ -122,9 +122,9 @@ class KalkulatorTurunanUI(ctk.CTk):
                     text_color=warna_teks,
                     border_width=1,
                     border_color=WARNA_BORDER,
-                    corner_radius=10,
-                    width=0,
-                    height=0,
+                    corner_radius=20,
+                    width=40,
+                    height=40,
                     command=lambda t=teks: self.klik_tombol(t)
                 )
                 btn.grid(row=i, column=j, padx=3, pady=3, sticky="nsew")
@@ -139,7 +139,7 @@ class KalkulatorTurunanUI(ctk.CTk):
             text_color="#FFF7ED",
             border_width=1,
             border_color="#9A3412",
-            corner_radius=12,
+            corner_radius=20,
             width=0,
             height=40,
             command=self.proses_turunan
