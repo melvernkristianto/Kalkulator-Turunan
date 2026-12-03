@@ -21,7 +21,7 @@ class KalkulatorTurunanUI(ctk.CTk):
         self.fungsi_hitung = fungsi_hitung
 
         # Pengaturan Jendela Utama
-        self.title("Kalkulator Turunan + Rumus Trigonometri")
+        self.title("KalPing - Kalkulator Turunan Pusing")
         self.geometry("880x580")
         self.minsize(500, 380)
         self.configure(fg_color=WARNA_BG)
