@@ -1,3 +1,8 @@
+<div align="center">
+  <h1>Kalping</h1>
+  <p>Kalping merupakan aplikasi kalkulator khusus yang dirancang untuk menghitung turunan fungsi dan menampilkan langkah penyelesaiannya secara lengkap.</p>
+</div>
+
 ### Library Python yang Digunakan
 
 | Library | Kegunaan |
@@ -6,6 +11,18 @@
 | `sympy` | Melakukan komputasi matematika simbolik, seperti memproses ekspresi aljabar, menghitung turunan (*differentiation*), dan menyederhanakan hasil rumus. |
 | `customtkinter` | Membangun antarmuka pengguna grafis (GUI) aplikasi desktop yang lebih modern dan responsif dibandingkan `tkinter` standar. |
 
+### Arti Simbol Regex yang Digunakan
+
+| Simbol / Kode | Arti |
+| :--- | :--- |
+| `re.sub(pola, ganti, teks)` | Mencari semua teks yang cocok dengan `pola`, lalu menggantinya dengan `ganti`. |
+| `r'...'` | *Raw string*, agar tanda `\` tidak dianggap karakter *escape* biasa oleh Python. |
+| `(...)` | Membuat **grup tangkapan** agar karakter yang cocok bisa dipanggil ulang. |
+| `\d` | Mencocokkan satu digit angka (`0` sampai `9`). |
+| `[a-zA-Z(]` | Mencocokkan salah satu karakter: huruf kecil, huruf besar, atau `(`. |
+| `\)` | Mencocokkan tanda kurung tutup `)` secara literal. |
+| `[a-zA-Z0-9(]` | Mencocokkan salah satu karakter: huruf kecil, huruf besar, angka, atau `(`. |
+| `\1` dan `\2` | Mengambil ulang isi **Grup 1** dan **Grup 2** yang tertangkap untuk digabungkan dengan `*`. |
 
 ### Fungsi-Fungsi sp
 
@@ -16,3 +33,28 @@
 | `sp.diff(ekspresi, x)` | Menghitung turunan (*differentiation*) dari rumus terhadap $x$. |
 | `sp.simplify(...)` | Menyederhanakan bentuk hasil aljabar. |
 | `sp.sin`, `sp.cos`, `sp.tan` | Representasi fungsi trigonometri simbolik. |
+
+### Alur Kerja Aplikasi
+
+```mermaid
+flowchart TD
+    A["1. Pengguna menjalankan main.py"] --> B["2. Membuka GUI (gui.py: KalkulatorTurunanUI)"]
+    B --> C["3. Input soal lewat keypad → tersimpan di self.soal_layar"]
+    C --> D["4. Klik 'HITUNG & TAMPILKAN LANGKAH' → proses_turunan()"]
+    D --> E["5. Kirim soal_layar ke proses_hitung(soal_str) di main.py"]
+    E --> F["6. terjemahkan_ke_sympy() → ubah ^, √(, dan sisipkan *"]
+    F --> G["7. sp.sympify() → konversi teks menjadi objek SymPy"]
+    G --> H{"8. validasi_soal()\nHanya variabel x & fungsi valid?"}
+    H -- Tidak --> I["Tampilkan pesan error di UI"]
+    H -- Ya --> J["9. Hitung sp.diff() & sp.simplify() + susun penjelasan_langkah()"]
+    J --> K["10. Format hasil dengan format_math() dan tampilkan di GUI"]
+```
+
+| No | Tahap | File | Penjelasan |
+| :---: | :--- | :--- | :--- |
+| **1** | **Inisialisasi** | `main.py` → `gui.py` | Saat `main.py` dijalankan, program membuka jendela `KalkulatorTurunanUI` dan menghubungkan fungsi `proses_hitung` sebagai pemroses logika. |
+| **2** | **Input Soal** | `gui.py` | Setiap tombol keypad yang ditekan dikumpulkan oleh `klik_tombol()` ke variabel `self.soal_layar` dan ditampilkan di `entry_input`. |
+| **3** | **Pemicu Hitung** | `gui.py` | Saat tombol **HITUNG & TAMPILKAN LANGKAH** ditekan, `proses_turunan()` mengirim teks `self.soal_layar` ke `proses_hitung(soal_str)`. |
+| **4** | **Penerjemahan & Validasi** | `main.py` | `terjemahkan_ke_sympy()` mengubah `^`, `√(`, dan menyisipkan `*` via `re.sub()`. Lalu `sp.sympify()` mengonversi ke objek SymPy dan `validasi_soal()` memastikan hanya memakai variabel `x` dan fungsi yang valid. |
+| **5** | **Perhitungan & Langkah** | `main.py` | Turunan dihitung dengan `sp.diff()` dan disederhanakan dengan `sp.simplify()`, lalu `penjelasan_langkah()` menyusun rincian aturan tiap suku (konstanta, pangkat, perkalian, trigonometri, dan aturan rantai). |
+| **6** | **Menampilkan Hasil** | `gui.py` | Hasil akhir diformat oleh `format_math()` agar ramah dibaca, lalu ditampilkan pada label hasil `f'(x) =` dan panel **Langkah-Langkah**. |
