@@ -11,7 +11,7 @@
 | `sympy` | Melakukan komputasi matematika simbolik, seperti memproses ekspresi aljabar, menghitung turunan (*differentiation*), dan menyederhanakan hasil rumus. |
 | `customtkinter` | Membangun antarmuka pengguna grafis (GUI) aplikasi desktop yang lebih modern dan responsif dibandingkan `tkinter` standar. |
 
-### Arti Simbol Regex yang Digunakan
+### Arti Simbol Re yang Digunakan
 
 | Simbol / Kode | Arti |
 | :--- | :--- |
