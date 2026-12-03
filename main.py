@@ -55,15 +55,49 @@ def deteksi_rumus_trigonometri(suku):
 
     return penjelasan
 
-def penjelasan_langkah(soal):
+def peta_urutan_input(soal_str):
+    """Mencatat indeks kemunculan tiap suku sesuai urutan asli yang diketik pengguna"""
+    if not soal_str:
+        return {}
+    potongan = []
+    kedalaman = 0
+    awal = 0
+    teks = soal_str.replace(" ", "")
+    for idx, ch in enumerate(teks):
+        if ch == "(":
+            kedalaman += 1
+        elif ch == ")":
+            kedalaman -= 1
+        elif kedalaman == 0 and ch in "+-" and idx > 0 and teks[idx - 1] not in "^*/(":
+            potongan.append(teks[awal:idx])
+            awal = idx
+    potongan.append(teks[awal:])
+
+    urutan = {}
+    for pos, bagian in enumerate(potongan):
+        try:
+            obj = sp.sympify(terjemahkan_ke_sympy(bagian))
+            if obj not in urutan:
+                urutan[obj] = pos
+        except Exception:
+            pass
+    return urutan
+
+def penjelasan_langkah(soal, soal_str=""):
     """Membuat rincian langkah penyelesaian berdasarkan bentuk fungsi matematika"""
     langkah = []
     langkah.append(f"Soal: f(x) = {format_math(soal)}\n")
 
-    # Agar suku sukunya terurut berdasarkan pangkat tertinggi dahulu
-    suku_suku = sorted(sp.Add.make_args(soal),
-                       key=lambda s: s.as_coeff_exponent(x)[1],
-                       reverse=True)
+    # Non-trigonometri diurutkan dari pangkat tertinggi; trigonometri mengikuti urutan dari depan
+    urutan_asli = peta_urutan_input(soal_str)
+    suku_trig = (sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc)
+
+    def kunci_urut(s):
+        pangkat = s.as_coeff_exponent(x)[1]
+        is_trig = s.has(*suku_trig)
+        return (-pangkat, 1 if is_trig else 0, urutan_asli.get(s, 999))
+
+    suku_suku = sorted(sp.Add.make_args(soal), key=kunci_urut)
     
     if len(suku_suku) > 1:
         langkah.append("1. Gunakan Aturan Penjumlahan/Pengurangan:")
@@ -77,7 +111,7 @@ def penjelasan_langkah(soal):
         suku_str = format_math(suku)
         hasil_suku_str = format_math(turunan_suku)
 
-        langkah.append(f"   [Suku {i}]: {suku_str}")
+        langkah.append(f"   {suku_str}")
 
         # Cek apakah mengandung fungsi trigonometri
         if suku.has(sp.sin, sp.cos, sp.tan, sp.cot, sp.sec, sp.csc):
@@ -101,7 +135,7 @@ def penjelasan_langkah(soal):
         else:
             langkah.append("   • Turunkan terhadap variabel x.")
 
-        langkah.append(f"   → Hasil turunan suku {i} = {hasil_suku_str}\n")
+        langkah.append(f"   → Hasil turunan = {hasil_suku_str}\n")
 
     # Langkah penggabungan & penyederhanaan
     turunan_mentah = sp.diff(soal, x)
@@ -145,7 +179,7 @@ def proses_hitung(soal_str):
         hasil_turunan = sp.simplify(sp.diff(soal, x))
 
         teks_akhir = format_math(hasil_turunan)
-        teks_langkah = penjelasan_langkah(soal)
+        teks_langkah = penjelasan_langkah(soal, soal_str)
 
         return True, f"f'(x) = {teks_akhir}", teks_langkah
     except Exception:
