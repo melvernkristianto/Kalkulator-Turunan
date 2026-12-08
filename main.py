@@ -2,22 +2,6 @@ import re
 import sympy as sp
 from gui import KalkulatorTurunanUI
 
-# ==============================================================================
-# CONTOH SOAL SESUAI 10 ATURAN TURUNAN (KALKULUS TM) + TRIGONOMETRI (SIN, COS, TAN)
-# ==============================================================================
-# 1. Aturan 1: f(x) = k              -> contoh: 8  atau  -15
-# 2. Aturan 2: f(x) = kx             -> contoh: 7x  atau  -4x
-# 3. Aturan 3: f(x) = kx^n           -> contoh: 3x^4  atau  5x^2
-# 4. Aturan 4: f(x) = u · v          -> contoh: x^2 * sin(x)  atau  (x + 1) * e^x
-# 5. Aturan 5: f(x) = u / v          -> contoh: (2x + 1) / (x - 3)  atau  sin(x) / x
-# 6. Aturan 6: f(x) = u ± v          -> contoh: x^3 + 4x - 7  atau  sin(x) - cos(x)
-# 7. Aturan 7: f(x) = e^u            -> contoh: e^(3x)  atau  e^(x^2 + 1)
-# 8. Aturan 8: f(x) = ln(u)          -> contoh: ln(5x)  atau  ln(x^2 + 2)
-# 9. Aturan 9: f(x) = u^n            -> contoh: (2x + 3)^4  atau  (sin(x))^3
-# 10. Aturan 10: f(x) = √u           -> contoh: √(4x + 1)  atau  √(x^2 + 9)
-# Trigonometri (sin, cos, tan)      -> contoh: sin(2x) , cos(3x^2) , tan(4x + 1)
-# ==============================================================================
-
 # Variabel simbol matematika utama
 x = sp.Symbol('x')
 
@@ -25,14 +9,11 @@ x = sp.Symbol('x')
 
 def terjemahkan_ke_sympy(teks):
     # Menerjemahkan teks input pengguna agar bisa dipahami oleh SymPy
-    # Contoh input: "3x^4 + √(2x + 1) - ln(3x) + sin(2x)"
+    # Contoh input: "3x^4 + √(2x + 1) - sin(2x)"
     teks = teks.strip().replace("^", "**")
     teks = teks.replace("√(", "sqrt(")
     # Tangani √x tanpa kurung jika ditulis misal √x -> sqrt(x)
     teks = re.sub(r'√([a-zA-Z0-9_]+)', r'sqrt(\1)', teks)
-    # Tangani e^(...) atau e^x sebagai exp(...) -> contoh: e^(2x) atau e^x
-    teks = re.sub(r'\be\s*\*\*\s*\(([^()]+)\)', r'exp(\1)', teks)
-    teks = re.sub(r'\be\s*\*\*\s*([a-zA-Z0-9_]+)', r'exp(\1)', teks)
     # Perkalian implisit: 2x -> 2*x, 2sin(x) -> 2*sin(x), (x+1)(x-1) -> (x+1)*(x-1)
     teks = re.sub(r'(\d)([a-zA-Z(])', r'\1*\2', teks)
     teks = re.sub(r'(\))([a-zA-Z0-9(])', r'\1*\2', teks)
@@ -41,8 +22,6 @@ def terjemahkan_ke_sympy(teks):
 def format_math(soal):
     # Mengubah format SymPy kembali ke format teks yang ramah dibaca manusia
     hasil = str(soal)
-    hasil = hasil.replace("exp", "e^")
-    hasil = hasil.replace("log", "ln")
     hasil = hasil.replace("**", "^")
     hasil = hasil.replace("sqrt", "√")
     hasil = hasil.replace("*", "")
@@ -100,21 +79,21 @@ def peta_urutan_input(soal_str):
     return urutan
 
 def analisis_aturan_suku(suku):
-    # Mengidentifikasi aturan 1–5 dan 7–10 + trigonometri (sin, cos, tan) pada satu suku
+    # Mengidentifikasi aturan turunan yang berlaku pada satu suku (tanpa e dan ln)
     catatan = []
     suku_trig = (sp.sin, sp.cos, sp.tan)
 
-    # Aturan 1: f(x) = k => f'(x) = 0 -> contoh: 12
+    # Aturan Konstanta: f(x) = k => f'(x) = 0 -> contoh: 12[cite: 1]
     if not suku.has(x):
-        catatan.append("   • Aturan 1: f(x) = k  =>  f'(x) = 0")
+        catatan.append("   • Aturan Konstanta: f(x) = k  =>  f'(x) = 0")
         return catatan
 
-    # Aturan 5: f(x) = u / v => f'(x) = (u'·v - u·v') / v^2 -> contoh: (x + 2) / (x - 1)
+    # Aturan Pembagian: f(x) = u / v => f'(x) = (u'·v - u·v') / v^2 -> contoh: (x + 2) / (x - 1)[cite: 1]
     pembilang, penyebut = sp.fraction(suku)
     if penyebut != 1 and penyebut.has(x):
         u_aksen = sp.diff(pembilang, x)
         v_aksen = sp.diff(penyebut, x)
-        catatan.append("   • Aturan 5: f(x) = u / v  =>  f'(x) = (u'·v - u·v') / v^2")
+        catatan.append("   • Aturan Pembagian: f(x) = u / v  =>  f'(x) = (u'·v - u·v') / v^2")
         catatan.append(
             f"     u = {format_math(pembilang)}, u' = {format_math(u_aksen)} | "
             f"v = {format_math(penyebut)}, v' = {format_math(v_aksen)}"
@@ -123,53 +102,39 @@ def analisis_aturan_suku(suku):
             catatan.extend(deteksi_trig(suku))
         return catatan
 
-    # Aturan 4: f(x) = u · v => f'(x) = u'·v + u·v' -> contoh: x * sin(x)
+    # Aturan Perkalian: f(x) = u · v => f'(x) = u'·v + u·v' -> contoh: x * sin(x)[cite: 1]
     if suku.is_Mul:
         faktor_x = [arg for arg in suku.args if arg.has(x)]
         if len(faktor_x) >= 2:
-            catatan.append("   • Aturan 4: f(x) = u · v  =>  f'(x) = u'·v + u·v'")
+            catatan.append("   • Aturan Perkalian: f(x) = u · v  =>  f'(x) = u'·v + u·v'")
 
-    # Aturan 7: f(x) = e^u => f'(x) = u' · e^u -> contoh: e^(3x)
-    for item in suku.atoms(sp.exp):
-        u = item.args[0]
-        u_aksen = sp.diff(u, x)
-        catatan.append("   • Aturan 7: f(x) = e^u  =>  f'(x) = u' · e^u")
-        catatan.append(f"     u = {format_math(u)}, u' = {format_math(u_aksen)}")
-
-    # Aturan 8: f(x) = ln(u) => f'(x) = (1 / u) · u' -> contoh: ln(2x + 1)
-    for item in suku.atoms(sp.log):
-        u = item.args[0]
-        u_aksen = sp.diff(u, x)
-        catatan.append("   • Aturan 8: f(x) = ln(u)  =>  f'(x) = (1 / u) · u'")
-        catatan.append(f"     u = {format_math(u)}, u' = {format_math(u_aksen)}")
-
-    # Aturan 10: f(x) = √u => f'(x) = u' / (2√u) -> contoh: √(3x + 2)
+    # Aturan Akar: f(x) = √u => f'(x) = u' / (2√u) -> contoh: √(3x + 2)[cite: 1]
     for item in suku.atoms(sp.Pow):
         basis, eksponen = item.args
         if eksponen == sp.Rational(1, 2) and basis.has(x):
             u_aksen = sp.diff(basis, x)
-            catatan.append("   • Aturan 10: f(x) = √u  =>  f'(x) = u' / (2√u)")
+            catatan.append("   • Aturan Akar: f(x) = √u  =>  f'(x) = u' / (2√u)")
             catatan.append(f"     u = {format_math(basis)}, u' = {format_math(u_aksen)}")
 
-    # Aturan 9: f(x) = u^n => f'(x) = n(u)^(n-1) · u' -> contoh: (3x - 1)^5
+    # Aturan Pangkat Fungsi: f(x) = u^n => f'(x) = n(u)^(n-1) · u' -> contoh: (3x - 1)^5[cite: 1]
     if suku.is_Pow:
         basis, eksponen = suku.args
         if eksponen != sp.Rational(1, 2):
             if basis == x:
-                catatan.append("   • Aturan 9/3: f(x) = x^n  =>  f'(x) = n·x^(n-1)")
+                catatan.append("   • Aturan Pangkat: f(x) = x^n  =>  f'(x) = n·x^(n-1)")
             else:
                 u_aksen = sp.diff(basis, x)
-                catatan.append("   • Aturan 9: f(x) = u^n  =>  f'(x) = n(u)^(n-1) · u'")
+                catatan.append("   • Aturan Pangkat Fungsi: f(x) = u^n  =>  f'(x) = n(u)^(n-1) · u'")
                 catatan.append(f"     u = {format_math(basis)}, u' = {format_math(u_aksen)}")
 
-    # Aturan 2 & Aturan 3: f(x) = kx => k  |  f(x) = kx^n => n·kx^(n-1)
-    # Contoh Aturan 2: 6x  |  Contoh Aturan 3: 4x^3
-    if suku.is_Mul and not suku.has(*suku_trig, sp.exp, sp.log):
-        koef, sisa = suku.as_coeff_Mul()
+    # Aturan f(x) = kx => k  |  f(x) = kx^n => n·kx^(n-1)[cite: 1]
+    # Contoh kx: 6x  |  Contoh kx^n: 4x^3[cite: 1]
+    if suku.is_Mul and not suku.has(*suku_trig):
+        _, sisa = suku.as_coeff_Mul()
         if sisa == x:
-            catatan.append("   • Aturan 2: f(x) = kx  =>  f'(x) = k")
+            catatan.append("   • Aturan Linear: f(x) = kx  =>  f'(x) = k")
         elif sisa.is_Pow and sisa.args[0] == x and sisa.args[1] != sp.Rational(1, 2):
-            catatan.append("   • Aturan 3: f(x) = kx^n  =>  f'(x) = n · kx^(n-1)")
+            catatan.append("   • Aturan Pangkat: f(x) = kx^n  =>  f'(x) = n · kx^(n-1)")
 
     # Trigonometri (sin, cos, tan)
     if suku.has(*suku_trig):
@@ -181,8 +146,8 @@ def analisis_aturan_suku(suku):
     return catatan
 
 def penjelasan_langkah(soal, soal_str=""):
-    # Membuat rincian langkah penyelesaian berdasarkan 10 aturan turunan
-    # Contoh gabungan: 4x^3 + 6x - 9 + √(2x + 1) + e^(2x) + ln(x) + sin(3x)
+    # Membuat rincian langkah penyelesaian (tanpa aturan e dan ln)
+    # Contoh gabungan: 4x^3 + 6x - 9 + √(2x + 1) + sin(3x)
     langkah = []
     langkah.append(f"Soal: f(x) = {format_math(soal)}\n")
 
@@ -196,9 +161,9 @@ def penjelasan_langkah(soal, soal_str=""):
 
     suku_suku = sorted(sp.Add.make_args(soal), key=kunci_urut)
 
-    # Aturan 6: f(x) = u ± v => f'(x) = u' ± v'
+    # Aturan Penjumlahan / Pengurangan: f(x) = u ± v => f'(x) = u' ± v'[cite: 1]
     if len(suku_suku) > 1:
-        langkah.append("1. Aturan 6: f(x) = u ± v  =>  f'(x) = u' ± v'")
+        langkah.append("1. Aturan Penjumlahan/Pengurangan: f(x) = u ± v  =>  f'(x) = u' ± v'")
         langkah.append("   Turunkan setiap suku secara terpisah.\n")
     else:
         langkah.append("1. Identifikasi Aturan Turunan:\n")
